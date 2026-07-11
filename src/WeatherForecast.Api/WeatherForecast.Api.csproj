@@ -1,0 +1,40 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+	<!--#if (AuthoringMode)-->
+	<PropertyGroup>
+		<!-- Modify these constants to enable/disable a feature to debug the template. Note that this only affects the C#. -->
+		<DefineConstants>$(DefineConstants);UseSqlServer</DefineConstants>
+		<!-- Workaround to build this project: https://github.com/dotnet/templating/issues/1438 -->
+		<UseSqlServer>true</UseSqlServer>
+	</PropertyGroup>
+	<!--#endif-->
+
+	<PropertyGroup>
+		<TargetFramework>net8.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+			<_Parameter1>$(MSBuildProjectName).Tests</_Parameter1>
+		</AssemblyAttribute>
+	</ItemGroup>
+
+	<ItemGroup>
+		<!--#if (UseSqlServer)-->
+		<PackageReference Include="AspNetCore.HealthChecks.SqlServer" Version="8.0.2" />
+		<!--#else-->
+		<PackageReference Include="AspNetCore.HealthChecks.NpgSql" Version="8.0.2" />
+		<!--#endif-->		
+		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.15" />
+		<PackageReference Include="Swashbuckle.AspNetCore" Version="8.1.1" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\WeatherForecast.Application\WeatherForecast.Application.csproj" />
+		<ProjectReference Include="..\WeatherForecast.Hosting\WeatherForecast.Hosting.csproj" />
+		<ProjectReference Include="..\WeatherForecast.Infrastructure\WeatherForecast.Infrastructure.csproj" />
+	</ItemGroup>
+
+</Project>

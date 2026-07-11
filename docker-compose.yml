@@ -1,0 +1,75 @@
+﻿services:
+
+  api:
+    build:
+      context: .
+      dockerfile: src/WeatherForecast.Api/Dockerfile
+    image: ${DOCKER_REGISTRY}cleanarchitecture/api:${TAG:-latest}
+    profiles: ["server", "cd"]
+
+  migrations:
+    build:
+      context: .
+      dockerfile: src/WeatherForecast.Migrations/Dockerfile
+    image: ${DOCKER_REGISTRY}cleanarchitecture/migrations:${TAG:-latest}
+    profiles: ["server", "cd"]
+
+  rabbitmq:  
+    image: masstransit/rabbitmq
+    profiles: ["dev"]
+    container_name: cleanarchitecture-rabbitmq  
+    ports:  
+      - "5672:5672"     # AMQP protocol port  
+      - "15672:15672"   # Management web UI port  
+    environment:  
+      RABBITMQ_DEFAULT_USER: "guest"  
+      RABBITMQ_DEFAULT_PASS: "guest"
+
+#if (UseSqlServer)
+  sql:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    profiles: ["dev"]
+    container_name: cleanarchitecture-sql
+    user: root
+    ports:
+      - 1433:1433
+    environment:
+      - ACCEPT_EULA=Y
+      - "MSSQL_SA_PASSWORD=Admin1234!"
+    volumes:
+      - cleanarchitecture-sql:/var/opt/mssql/data
+
+#else
+  postgres:
+    image: postgres:latest
+    profiles: ["dev"]
+    container_name: cleanarchitecture-postgres
+    ports:
+      - 5432:5432
+    environment:
+      - POSTGRES_USER=postgres
+      - "POSTGRES_PASSWORD=Admin1234!"
+      - POSTGRES_DB=Weather
+    volumes:
+      - cleanarchitecture-postgres:/var/lib/postgresql
+
+#endif
+  ui-tests:
+    build:
+      context: .
+      dockerfile: tests/WeatherForecast.AcceptanceTests/Dockerfile
+    image: ${DOCKER_REGISTRY}cleanarchitecture/acceptancetests:${TAG:-latest}
+    container_name: weather-acceptancetests${TAG:-dev}
+    environment:
+      - Browser__Headless=true
+      - Browser__SlowMoMilliseconds=150
+      - Browser__BaseUrl=${BaseUrl}
+    profiles: ["ui-tests"]
+
+
+volumes: # this volume ensures that data is persisted when the container is deleted
+#if (UseSqlServer)
+  cleanarchitecture-sql:
+#else
+  cleanarchitecture-postgres:
+#endif  
