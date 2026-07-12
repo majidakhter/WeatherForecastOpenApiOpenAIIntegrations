@@ -70,6 +70,11 @@ For More Detail Implementation you refer OpenApiAIIntegration Project WorkerPost
 I have also implemnted WorkerProcess to list all the endpoint available in the weatherforecast api and other class Worker PostResult.cs class which return weatherforecastId
 after posting payload to post method
 
+# Sequence Diagram
+
+<a href="image/openaiopenapiintg.jpg" target="\_blank">
+<img src="image/openaiopenapiintg.jpg"/>
+</a>
 # Weather API 
 
 An opinionated **ASP.NET Core** solution setup for creating event driven web applications using **Clean Code Architecture** and **Domain-Driven Design** principles.
