@@ -80,10 +80,12 @@ namespace OpenApiAIIntegration
             {
                 Console.WriteLine($"  {function.Name}: {function.Description}");
             }
+            //automatic function invocation based on natural language input.
             var settings = new OpenAIPromptExecutionSettings
             {
                 FunctionChoiceBehavior = FunctionChoiceBehavior.Auto()
             };
+            
             var history = new ChatHistory();
             history.AddUserMessage("Find a weather of particular location using the waetherforecast");
 
